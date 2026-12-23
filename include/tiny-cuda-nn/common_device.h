@@ -44,7 +44,7 @@ __forceinline__ __device__ unsigned lane_id() {
 
 static constexpr float SQRT2 = 1.41421356237309504880f;
 
-__device__ inline float logistic(const float x) {
+__host__ __device__ inline float logistic(const float x) {
 	return 1.0f / (1.0f + expf(-x));
 }
 
@@ -189,7 +189,7 @@ template <typename T, typename fragment_t, Activation activation, std::enable_if
 __host__ __device__ void warp_activation(const fragment_t& frag, fragment_t& result) {
 	TCNN_PRAGMA_UNROLL
 	for (int t=0; t < result.num_elements; t++) {
-		float sinX = __sinf((float)frag.x[t]);
+		float sinX = sinf((float)frag.x[t]);
 		result.x[t] = (T)frag.x[t] + (T)(sinX * sinX);
 	}
 }
@@ -198,7 +198,7 @@ template <typename T, typename fragment_t, Activation activation, std::enable_if
 __host__ __device__ void warp_activation(const fragment_t& frag, fragment_t& result) {
 	TCNN_PRAGMA_UNROLL
 	for (int t=0; t < result.num_elements; t++) {
-		result.x[t] = ((T)frag.x[t] + (T)1 - (T)__cosf(2.0f * (float)frag.x[t])) / (T)2;
+		result.x[t] = ((T)frag.x[t] + (T)1 - (T)cosf(2.0f * (float)frag.x[t])) / (T)2;
 	}
 }
 
@@ -344,7 +344,7 @@ template <typename T, typename fragment_t, typename forward_fragment_t, Activati
 __host__ __device__ void warp_activation_backward_in(const fragment_t& frag, const forward_fragment_t& forward_frag_in, fragment_t& result) {
 	TCNN_PRAGMA_UNROLL
 	for (int t=0; t < result.num_elements; t++) {
-		result.x[t] = (T)0.5f + (T)sinf(2 * forward_frag_in.x[t]);
+		result.x[t] = (T)0.5f + (T)sinf((T)2 * forward_frag_in.x[t]);
 	}
 }
 
